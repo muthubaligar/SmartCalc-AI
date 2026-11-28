@@ -15,16 +15,19 @@ class SolveRequest(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"configured": bool(os.getenv("OPENAI_API_KEY"))}
+    return {"configured": bool(os.getenv("GROQ_API_KEY"))}
 
 @app.post("/api/solve")
 def solve(req: SolveRequest):
-    if not os.getenv("OPENAI_API_KEY"):
-        raise HTTPException(status_code=503, detail="OPENAI_API_KEY is not configured on the server.")
+    if not os.getenv("GROQ_API_KEY"):
+        raise HTTPException(status_code=503, detail="GROQ_API_KEY is not configured on the server.")
     if not req.question.strip() and not req.image:
         raise HTTPException(status_code=400, detail="Please enter a question or attach an image.")
     try:
-        client = OpenAI()
+        client = OpenAI(
+            api_key=os.getenv("GROQ_API_KEY")
+            base_url="https://api.groq.com/openai/v1"
+        )
         prompt = (
             "You are SmartCalc AI, a careful mathematics, physics and engineering tutor. "
             "Explain calculations step by step in clear student-friendly language. "
@@ -39,7 +42,7 @@ def solve(req: SolveRequest):
         else:
             user_input = req.question
         response = client.responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-5.5"),
+            model=os.getenv("GROQ_MODEL","qwen/qwen3.8-27b"),
             instructions=prompt,
             input=user_input,
             store=False
