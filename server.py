@@ -46,7 +46,7 @@ def solve(req: SolveRequest):
             instructions=prompt,
             input=user_input,
             store=False
-            max_output_tokens=512
+            max_output_tokens=2048
         )
         return {"answer": response.output_text}
     except Exception as exc:
