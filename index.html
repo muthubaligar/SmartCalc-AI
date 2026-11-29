@@ -88,7 +88,45 @@ $('clearHistory').onclick=()=>{history=[];localStorage.removeItem('sc-history');
 $('aiPhoto').onchange=()=>{let f=$('aiPhoto').files[0],img=$('photoPreview');if(f){img.src=URL.createObjectURL(f);img.style.display='block'}else img.style.display='none'};
 async function checkAI(){try{let r=await fetch('/api/health');let d=await r.json();$('aiStatus').textContent=d.configured?'AI connected':'AI needs setup';$('aiStatus').style.color=d.configured?'#6ee7b7':'#fbbf24'}catch{$('aiStatus').textContent='AI backend not running';$('aiStatus').style.color='#fbbf24'}}checkAI();
 $('askAI').onclick=async()=>{let q=$('aiQuestion').value.trim();if(!q&&!$('aiPhoto').files[0])return;$('askAI').disabled=true;$('aiAnswer').textContent='Thinking…';try{let body={question:q};let file=$('aiPhoto').files[0];if(file){body.image=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}let res=await fetch('/api/solve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data=await res.json();if(!res.ok)throw Error(data.detail||'AI request failed');$('aiAnswer').textContent=data.answer}catch(e){$('aiAnswer').textContent='Could not connect to AI: '+e.message+'\n\nRun the backend and configure your API key. See README.txt.'}finally{$('askAI').disabled=false}};
-$('clearAI').onclick=()=>{$('aiQuestion').value='';$('aiPhoto').value='';$('photoPreview').style.display='none';$('aiAnswer').textContent='Ask a question to begin.'};
+  $('askAi').onclick = async () => {
+  let q = $('aiQuestion').value.trim();
+  let file = $('aiPhoto').files[0];
+  if (!q && !file) return;
+
+  let out = $('aiAnswer');
+  $('askAi').disabled = true;
+  out.textContent = 'Thinking...';
+
+  try {
+    let image = null;
+    if (file) {
+      image = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let r = await fetch('/api/solve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, image })
+    });
+    let j = await r.json();
+    let text = j.answer || j.detail || 'No response';
+
+    out.innerHTML = typeof marked !== 'undefined' ? marked.parse(text) : esc(text);
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetClear([out]);
+      await MathJax.typesetPromise([out]);
+    }
+  } catch (err) {
+    out.textContent = 'Error: ' + err.message;
+  } finally {
+    $('askAi').disabled = false;
+  }
+};
 document.querySelectorAll('.prompt').forEach(b=>b.onclick=()=>{$('aiQuestion').value=($('aiQuestion').value?$('aiQuestion').value+'\n':'')+b.textContent});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').hidden=false});$('installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').hidden=true}};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
