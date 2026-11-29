@@ -45,7 +45,7 @@ def solve(req: SolveRequest):
             model=os.getenv("GROQ_MODEL","qwen/qwen3.8-27b"),
             instructions=prompt,
             input=user_input,
-            store=False
+            store=False,
             max_output_tokens=2048
         )
         return {"answer": response.output_text}
