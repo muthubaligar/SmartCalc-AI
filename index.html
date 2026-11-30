@@ -65,6 +65,18 @@ footer{text-align:center;color:#73869e;font-size:11px;padding:24px 12px;border-t
 <section class="section" id="history"><div class="panel"><h2>Calculation history</h2><p class="muted">Stored in this browser on this device.</p><div class="history" id="allHistory"></div><button id="clearHistory" class="clear" style="margin-top:12px">Clear history</button></div></section>
 </main><footer>SMARTCALC AI · Educational tool. Check critical calculations with a trusted reference.</footer>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);let history=JSON.parse(localStorage.getItem('sc-history')||'[]');let deferredInstall=null;
