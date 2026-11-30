@@ -33,8 +33,12 @@ def solve(req: SolveRequest):
             "Explain calculations step by step in clear student-friendly language. "
             "Show formulas, substitutions, units and the final answer. "
             "Check arithmetic and mention assumptions. If the image is unclear, ask for a clearer photo. "
-            "Do not pretend to read unreadable text."
-        )
+            "Do not pretend to read unreadable text. "
+            "Format all mathematical equations using LaTeX. "
+            "Use \\( ... \\) for inline equations and \\[ ... \\] for display equations. "
+            "Never use Markdown code blocks for equations. "
+            "Keep mathematical notation consistent and properly formatted."
+       )
         if req.image:
             content = [{"type": "input_text", "text": req.question or "Read and solve the question in this image. Explain step by step."},
                        {"type": "input_image", "image_url": req.image}]
